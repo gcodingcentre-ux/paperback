@@ -145,6 +145,9 @@ td .swatch{display:inline-block;width:12px;height:12px;border-radius:50%;margin-
  .menu-btn{display:inline-flex}
  .mbox .fgrid{grid-template-columns:1fr}
 }
+.pw{position:relative;display:block}.pw input{padding-right:2.6rem}
+.pw .eye{position:absolute;right:.65rem;top:50%;margin-top:.15rem;transform:translateY(-50%);width:1.4rem;height:1.4rem;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#6b7280;user-select:none}
+.pw .eye:hover{color:var(--ink)}.pw .eye svg{width:1.15rem;height:1.15rem}
 </style>
 </head>
 <body>
@@ -788,6 +791,22 @@ $("rf").addEventListener("submit",async e=>{
   finally{btn.disabled=false}
 });
 if(token())enter();
+/* ===== Show/hide password eye icon (uses a span, not a button, so form code that picks the first button is unaffected) ===== */
+(function(){
+  const OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const SHUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  document.querySelectorAll('input[type=password]').forEach(inp=>{
+    const w=document.createElement('span');w.className='pw';
+    inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+    const e=document.createElement('span');e.className='eye';e.setAttribute('role','button');e.tabIndex=0;
+    e.setAttribute('aria-label','Show password');e.title='Show password';e.innerHTML=OPEN;
+    const tog=ev=>{ev.preventDefault();const show=inp.type==='password';inp.type=show?'text':'password';
+      e.innerHTML=show?SHUT:OPEN;const t=show?'Hide password':'Show password';e.title=t;e.setAttribute('aria-label',t);inp.focus()};
+    e.addEventListener('click',tog);
+    e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')tog(ev)});
+    w.appendChild(e);
+  });
+})();
 </script>
 </body>
 </html>
